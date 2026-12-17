@@ -25,6 +25,7 @@
     <div class="wrap top-inner">
       <a class="brand" href="#" aria-label="Penalty Hero"><img src="assets/icon-64.png" width="36" height="36" alt="">Penalty Hero</a>
       <nav aria-label="Navigation" data-aria="nav">
+        <a href="#trailer" data-i18n="navTrailer">Trailer</a>
         <a href="#how" data-i18n="navHow">How it works</a>
         <a href="#heroes" data-i18n="navHeroes">Heroes</a>
         <a href="#gear" data-i18n="navGear">Gear</a>
@@ -70,6 +71,17 @@
       </div>
     </section>
     <div class="wrap content">
+      <section id="trailer" class="trailer-section">
+        <div class="section-head trailer-head">
+          <h2 data-i18n="trailerTitle">Official trailer</h2>
+          <a id="trailer-download" class="trailer-download" href="assets/trailers/trailer-en.mp4" download data-i18n="trailerDownload">Download MP4</a>
+        </div>
+        <div class="trailer-frame">
+          <video id="trailer-player" controls playsinline preload="none" width="1280" height="720" src="assets/trailers/trailer-en.mp4" poster="assets/trailers/poster-en.jpg" aria-label="Penalty Hero official trailer" data-aria="trailerAria">
+            <span data-i18n="trailerFallback">Your browser does not support embedded video.</span>
+          </video>
+        </div>
+      </section>
       <section id="how">
         <div class="section-head"><h2 data-i18n="navHow">How it works</h2><p data-i18n="howIntro">A football adventure that fits above your Windows taskbar.</p></div>
         <article class="wide-card card">

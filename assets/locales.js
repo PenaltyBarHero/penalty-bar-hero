@@ -52,7 +52,12 @@ const translations = {
     "planned3": "Explore a separate browser version",
     "footer": "In development. Inspired by TaskBarHero.",
     "title": "Penalty Hero — Idle football",
-    "description": "An idle pixel-art football game that lives on your desktop. Build your team, beat goalkeepers and collect gear."
+    "description": "An idle pixel-art football game that lives on your desktop. Build your team, beat goalkeepers and collect gear.",
+    "navTrailer": "Trailer",
+    "trailerTitle": "Official trailer",
+    "trailerDownload": "Download MP4",
+    "trailerAria": "Penalty Hero official trailer",
+    "trailerFallback": "Your browser does not support embedded video."
   },
   "pt-PT": {
     "nav": "Navegação",
@@ -106,7 +111,12 @@ const translations = {
     "planned3": "Explorar uma versão independente para navegador",
     "footer": "Em desenvolvimento. Inspirado no TaskBarHero.",
     "title": "Penalty Hero — Futebol idle",
-    "description": "Um jogo de futebol idle em pixel art no teu ambiente de trabalho. Forma a tua equipa, derrota guarda-redes e coleciona equipamento."
+    "description": "Um jogo de futebol idle em pixel art no teu ambiente de trabalho. Forma a tua equipa, derrota guarda-redes e coleciona equipamento.",
+    "navTrailer": "Trailer",
+    "trailerTitle": "Trailer oficial",
+    "trailerDownload": "Descarregar MP4",
+    "trailerAria": "Trailer oficial do Penalty Hero",
+    "trailerFallback": "O teu navegador não suporta vídeo incorporado."
   },
   "pt-BR": {
     "nav": "Navegação",
@@ -160,7 +170,12 @@ const translations = {
     "planned3": "Explorar uma versão independente para navegador",
     "footer": "Em desenvolvimento. Inspirado no TaskBarHero.",
     "title": "Penalty Hero — Futebol idle",
-    "description": "Um jogo de futebol idle em pixel art na sua área de trabalho. Monte seu time, derrote goleiros e colecione equipamentos."
+    "description": "Um jogo de futebol idle em pixel art na sua área de trabalho. Monte seu time, derrote goleiros e colecione equipamentos.",
+    "navTrailer": "Trailer",
+    "trailerTitle": "Trailer oficial",
+    "trailerDownload": "Baixar MP4",
+    "trailerAria": "Trailer oficial de Penalty Hero",
+    "trailerFallback": "Seu navegador não suporta vídeo incorporado."
   },
   "es": {
     "nav": "Navegación",
@@ -214,7 +229,12 @@ const translations = {
     "planned3": "Explorar una versión independiente para navegador",
     "footer": "En desarrollo. Inspirado en TaskBarHero.",
     "title": "Penalty Hero — Fútbol idle",
-    "description": "Un juego de fútbol idle en pixel art en tu escritorio. Forma tu equipo, derrota a porteros y colecciona equipamiento."
+    "description": "Un juego de fútbol idle en pixel art en tu escritorio. Forma tu equipo, derrota a porteros y colecciona equipamiento.",
+    "navTrailer": "Tráiler",
+    "trailerTitle": "Tráiler oficial",
+    "trailerDownload": "Descargar MP4",
+    "trailerAria": "Tráiler oficial de Penalty Hero",
+    "trailerFallback": "Tu navegador no admite vídeo integrado."
   },
   "it": {
     "nav": "Navigazione",
@@ -268,7 +288,12 @@ const translations = {
     "planned3": "Valutare una versione indipendente per browser",
     "footer": "In sviluppo. Ispirato a TaskBarHero.",
     "title": "Penalty Hero — Calcio idle",
-    "description": "Un gioco di calcio idle in pixel art sul desktop. Forma la squadra, sconfiggi i portieri e colleziona equipaggiamento."
+    "description": "Un gioco di calcio idle in pixel art sul desktop. Forma la squadra, sconfiggi i portieri e colleziona equipaggiamento.",
+    "navTrailer": "Trailer",
+    "trailerTitle": "Trailer ufficiale",
+    "trailerDownload": "Scarica MP4",
+    "trailerAria": "Trailer ufficiale di Penalty Hero",
+    "trailerFallback": "Il tuo browser non supporta i video incorporati."
   },
   "fr": {
     "nav": "Navigation",
@@ -322,7 +347,12 @@ const translations = {
     "planned3": "Étudier une version indépendante pour navigateur",
     "footer": "En développement. Inspiré de TaskBarHero.",
     "title": "Penalty Hero — Football idle",
-    "description": "Un jeu de football idle en pixel art sur ton bureau. Compose ton équipe, bats les gardiens et collectionne de l'équipement."
+    "description": "Un jeu de football idle en pixel art sur ton bureau. Compose ton équipe, bats les gardiens et collectionne de l'équipement.",
+    "navTrailer": "Bande-annonce",
+    "trailerTitle": "Bande-annonce officielle",
+    "trailerDownload": "Télécharger MP4",
+    "trailerAria": "Bande-annonce officielle de Penalty Hero",
+    "trailerFallback": "Ton navigateur ne prend pas en charge les vidéos intégrées."
   },
   "de": {
     "nav": "Navigation",
@@ -376,7 +406,12 @@ const translations = {
     "planned3": "Eine eigenständige Browserversion prüfen",
     "footer": "In Entwicklung. Inspiriert von TaskBarHero.",
     "title": "Penalty Hero — Idle-Fußball",
-    "description": "Ein Idle-Fußballspiel in Pixel-Art auf deinem Desktop. Stelle dein Team zusammen, besiege Torhüter und sammle Ausrüstung."
+    "description": "Ein Idle-Fußballspiel in Pixel-Art auf deinem Desktop. Stelle dein Team zusammen, besiege Torhüter und sammle Ausrüstung.",
+    "navTrailer": "Trailer",
+    "trailerTitle": "Offizieller Trailer",
+    "trailerDownload": "MP4 herunterladen",
+    "trailerAria": "Offizieller Trailer von Penalty Hero",
+    "trailerFallback": "Dein Browser unterstützt keine eingebetteten Videos."
   }
 };
 
@@ -413,6 +448,17 @@ function applyLanguage(language) {
   document.getElementById("hero-still").srcset = "assets/gameplay-" + locale + ".png";
   document.getElementById("hero-game").src = "assets/gameplay-" + locale + ".gif";
   document.getElementById("goal-still").src = "assets/gameplay-" + locale + ".png";
+  // Switch the complete video (including the rendered menu text), not just subtitles.
+  // Never autoplay; switching language starts the new trailer from the beginning.
+  const player = document.getElementById("trailer-player");
+  const trailerPath = "assets/trailers/trailer-" + locale + ".mp4";
+  if (player.getAttribute("src") !== trailerPath) {
+    player.pause();
+    player.poster = "assets/trailers/poster-" + locale + ".jpg";
+    player.src = trailerPath;
+    player.load();
+  }
+  document.getElementById("trailer-download").href = trailerPath;
 }
 let stored = null;
 try { stored = localStorage.getItem("penalty-hero-language"); } catch (_) {}
