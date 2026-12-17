@@ -70,8 +70,6 @@ footer{border-top:1px solid var(--line);padding:24px 0;background:#10241f;color:
 
 /* Localized official trailer */
 .trailer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.trailer-download{font-size:13px;font-weight:650;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-.trailer-download:hover{color:var(--text)}
 .trailer-frame{max-width:100%;margin:auto;border:2px solid #536a58;border-radius:8px;overflow:hidden;background:#080e1a;box-shadow:0 12px 30px #0002}
 .trailer-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#080e1a;object-fit:contain}
 @media(min-width:1000px){.trailer-frame{max-width:960px}.trailer-head{max-width:960px;margin-left:auto;margin-right:auto}}

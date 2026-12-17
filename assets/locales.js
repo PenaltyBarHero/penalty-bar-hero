@@ -55,7 +55,7 @@ const translations = {
     "description": "An idle pixel-art football game that lives on your desktop. Build your team, beat goalkeepers and collect gear.",
     "navTrailer": "Trailer",
     "trailerTitle": "Official trailer",
-    "trailerDownload": "Download MP4",
+
     "trailerAria": "Penalty Hero official trailer",
     "trailerFallback": "Your browser does not support embedded video."
   },
@@ -114,7 +114,7 @@ const translations = {
     "description": "Um jogo de futebol idle em pixel art no teu ambiente de trabalho. Forma a tua equipa, derrota guarda-redes e coleciona equipamento.",
     "navTrailer": "Trailer",
     "trailerTitle": "Trailer oficial",
-    "trailerDownload": "Descarregar MP4",
+
     "trailerAria": "Trailer oficial do Penalty Hero",
     "trailerFallback": "O teu navegador não suporta vídeo incorporado."
   },
@@ -173,7 +173,7 @@ const translations = {
     "description": "Um jogo de futebol idle em pixel art na sua área de trabalho. Monte seu time, derrote goleiros e colecione equipamentos.",
     "navTrailer": "Trailer",
     "trailerTitle": "Trailer oficial",
-    "trailerDownload": "Baixar MP4",
+
     "trailerAria": "Trailer oficial de Penalty Hero",
     "trailerFallback": "Seu navegador não suporta vídeo incorporado."
   },
@@ -232,7 +232,7 @@ const translations = {
     "description": "Un juego de fútbol idle en pixel art en tu escritorio. Forma tu equipo, derrota a porteros y colecciona equipamiento.",
     "navTrailer": "Tráiler",
     "trailerTitle": "Tráiler oficial",
-    "trailerDownload": "Descargar MP4",
+
     "trailerAria": "Tráiler oficial de Penalty Hero",
     "trailerFallback": "Tu navegador no admite vídeo integrado."
   },
@@ -291,7 +291,7 @@ const translations = {
     "description": "Un gioco di calcio idle in pixel art sul desktop. Forma la squadra, sconfiggi i portieri e colleziona equipaggiamento.",
     "navTrailer": "Trailer",
     "trailerTitle": "Trailer ufficiale",
-    "trailerDownload": "Scarica MP4",
+
     "trailerAria": "Trailer ufficiale di Penalty Hero",
     "trailerFallback": "Il tuo browser non supporta i video incorporati."
   },
@@ -350,7 +350,7 @@ const translations = {
     "description": "Un jeu de football idle en pixel art sur ton bureau. Compose ton équipe, bats les gardiens et collectionne de l'équipement.",
     "navTrailer": "Bande-annonce",
     "trailerTitle": "Bande-annonce officielle",
-    "trailerDownload": "Télécharger MP4",
+
     "trailerAria": "Bande-annonce officielle de Penalty Hero",
     "trailerFallback": "Ton navigateur ne prend pas en charge les vidéos intégrées."
   },
@@ -409,7 +409,7 @@ const translations = {
     "description": "Ein Idle-Fußballspiel in Pixel-Art auf deinem Desktop. Stelle dein Team zusammen, besiege Torhüter und sammle Ausrüstung.",
     "navTrailer": "Trailer",
     "trailerTitle": "Offizieller Trailer",
-    "trailerDownload": "MP4 herunterladen",
+
     "trailerAria": "Offizieller Trailer von Penalty Hero",
     "trailerFallback": "Dein Browser unterstützt keine eingebetteten Videos."
   }
@@ -458,7 +458,7 @@ function applyLanguage(language) {
     player.src = trailerPath;
     player.load();
   }
-  document.getElementById("trailer-download").href = trailerPath;
+
 }
 let stored = null;
 try { stored = localStorage.getItem("penalty-hero-language"); } catch (_) {}
