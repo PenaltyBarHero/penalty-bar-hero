@@ -21,8 +21,12 @@ function render(state){
  }}
 document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
  const mode=btn.dataset.mode;let state=games.get(mode);
- if(!state||state.game.day!==challengeDay().id){state={game:createGame(mode),attempts:[],won:false,gems:0};games.set(mode,state);}
- active=state;section.hidden=false;document.querySelector('#challenge-title').textContent=mode==='club'?'Adivinha o Clube':'Adivinha o Jogador';render(state);section.scrollIntoView({behavior:'smooth'});
+ if(!state||state.game.day!==challengeDay().id){state={game:createGame(mode),attempts:[],won:false,gems:0};try {
+ const saved=JSON.parse(localStorage.getItem('penalty-lobby:'+mode+':'+state.game.day)||'[]');
+ if(Array.isArray(saved)) for(const name of saved){const r=state.game.guess(name);if(r.status==='won'||r.status==='continue'){state.attempts=r.attempts;state.won=r.status==='won';state.gems=r.potentialGems||0;}if(state.won)break;}
+ } catch {}
+ games.set(mode,state);}
+ active=state;active.mode=mode;section.hidden=false;document.querySelector('#challenge-title').textContent=mode==='club'?'Adivinha o Clube':'Adivinha o Jogador';render(state);section.scrollIntoView({behavior:'smooth'});
 }));
-form.addEventListener('submit',e=>{e.preventDefault();if(!active)return;const r=active.game.guess(select.value);if(r.status==='expired'){status.textContent='Novo desafio disponível. Volta a escolher o modo.';form.hidden=true;return;}if(!r.attempts)return;active.attempts=r.attempts;active.won=r.status==='won';active.gems=r.potentialGems||0;render(active);});
+form.addEventListener('submit',e=>{e.preventDefault();if(!active)return;const r=active.game.guess(select.value);if(r.status==='expired'){status.textContent='Novo desafio disponível. Volta a escolher o modo.';form.hidden=true;return;}if(!r.attempts)return;active.attempts=r.attempts;active.won=r.status==='won';active.gems=r.potentialGems||0;try{localStorage.setItem('penalty-lobby:'+active.mode+':'+active.game.day,JSON.stringify(active.attempts.map(a=>a.name)));}catch{}render(active);});
 </script></body></html>
