@@ -1,0 +1,20 @@
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createStore } from './store.mjs';
+import { createLobbyServer } from './http.mjs';
+
+process.umask(0o077);
+const root=fileURLToPath(new URL('../',import.meta.url));
+const port=Number(process.env.PORT??8787);
+const host=process.env.HOST??'127.0.0.1';
+const origin=process.env.PUBLIC_ORIGIN??'http://127.0.0.1:'+port;
+const parsed=new URL(origin);
+if(parsed.origin!==origin || !['http:','https:'].includes(parsed.protocol))throw Error('PUBLIC_ORIGIN must be an origin without a trailing slash');
+if(parsed.protocol!=='https:' && (!['127.0.0.1','localhost'].includes(parsed.hostname)||host!=='127.0.0.1'))throw Error('Non-local deployments require HTTPS with a trusted reverse proxy.');
+const file=resolve(process.env.LOBBY_DB??resolve(root,'private-data/lobby.sqlite'));
+mkdirSync(dirname(file),{recursive:true,mode:0o700});
+const store=createStore(file);
+const server=createLobbyServer({store,root,origin,secureCookies:parsed.protocol==='https:'});
+server.listen(port,host,()=>console.log('Penalty Lobby listening at '+origin));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();process.exit(0)}));
