@@ -1,0 +1,132 @@
+import {INTRO,LIVE} from 'penalty-preview/assets/weekly-images.js';
+import {WEEKLY_REWARD,WEEKLY_SECONDS,DESK_W,DESK_H,deskLayout,weeklyStatus,getWeekly,startWeekly,searchDesk,weeklyClock} from 'penalty-preview/assets/weekly-rules.js';
+import {SAVE_KEY,testReplayButton} from 'penalty-preview/assets/local-progress.js';
+import {routeParams} from 'penalty-preview/assets/portable-route.js';
+import {paintArcade} from 'penalty-preview/assets/arcade-art.js';
+import {seeded} from 'penalty-preview/assets/skill-core.js';
+const $=s=>document.querySelector(s),el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const btn=(text,cls='btn')=>{const b=el('button',cls,text);b.type='button';return b;};
+const img=(src,alt,cls)=>{const i=el('img',cls);i.src=src;i.alt=alt;i.decoding='async';return i;};
+const fmt=n=>n.toLocaleString('pt-BR');
+const VOLUME_KEY=SAVE_KEY+'-weekly-volume';
+function readVolume(){try{const v=localStorage.getItem(VOLUME_KEY);if(v!==null&&Number.isFinite(+v))return Math.min(1,Math.max(0,+v));}catch{}return .15;}
+function coinReward(){const c=el('canvas','arcade-mini-icon');paintArcade(c,'coin');c.setAttribute('aria-hidden','true');const n=el('span','weekly-reward');n.append(c,el('strong','',fmt(WEEKLY_REWARD)+' MOEDAS'));return n;}
+function renderFeature(){
+ const host=$('#weekly-feature');if(!host)return;host.replaceChildren();
+ const d=weeklyStatus(),preview=img(INTRO,'Tela de introdução de brasilraphael','weekly-feature-image'),copy=el('div','weekly-feature-copy');
+ copy.append(el('div','weekly-kicker','DESAFIO ESPECIAL DA SEMANA'),el('h2','','Salve a live do brasilraphael!'),el('p','','A live está na intro há 15 minutos. Encontre o botão LIVE antes que o tempo acabe!'),coinReward());
+ const area=el('div','weekly-feature-actions'),clock=el('div','weekly-next');clock.append(el('small','','NOVO DESAFIO EM'),el('strong','weekly-countdown',weeklyClock()));
+ if(d.available){const a=el('a',d.finished?'btn weekly-result-link':'btn weekly-play',d.finished?'VER RESULTADO':d.phase==='playing'?'CONTINUAR BUSCA':'JOGAR DESAFIO');a.href='#?weekly=1';area.append(a);}else area.append(el('strong','','NOVO DESAFIO EM BREVE'));
+ area.append(clock);host.append(preview,copy,area);
+}
+export function initWeekly(){
+ const active=routeParams(location.hash).get('weekly')==='1';renderFeature();
+ let week=weeklyStatus().week;
+ if(!active){setInterval(()=>{const d=weeklyStatus();if(d.week!==week){week=d.week;renderFeature();}else document.querySelectorAll('.weekly-countdown').forEach(n=>n.textContent=weeklyClock());},1000);addEventListener('penalty-save-restored',renderFeature);return;}
+ $('#home').hidden=$('#detail').hidden=$('#play-page').hidden=$('#arcade-page').hidden=$('#skill-page').hidden=true;$('#weekly-page').hidden=false;document.title='Desafio semanal — Penalty Lobby';
+ const body=$('#weekly-body'),notice=$('#weekly-notice'),volumeWrap=$('#weekly-sound'),countdown=$('#weekly-reset-clock');$('#weekly-reward').replaceChildren(coinReward());countdown.textContent=weeklyClock();
+ let state=null,busy=false,audio=null,audioError=false,volume=readVolume(),canvas=null;
+ const audioPromise=import('penalty-preview/assets/weekly-audio.js').then(m=>{audio=new Audio(m.INTRO_AUDIO);audio.volume=volume;audio.preload='auto';audio.addEventListener('ended',syncSound);audio.addEventListener('pause',syncSound);audio.addEventListener('play',syncSound);syncSound();}).catch(()=>{audioError=true;syncSound();});
+ const toggle=btn('▶ OUVIR INTRO','weekly-audio-toggle'),label=el('label','','VOLUME'),range=el('input','weekly-volume'),number=el('output','',Math.round(volume*100)+'%');
+ range.id='weekly-volume-slider';range.type='range';range.min='0';range.max='100';range.value=String(Math.round(volume*100));label.htmlFor=range.id;number.htmlFor=range.id;volumeWrap.replaceChildren(toggle,label,range,number);
+ function syncSound(){toggle.textContent=audioError?'SOM INDISPONÍVEL':audio&&!audio.paused?'Ⅱ PAUSAR':'▶ OUVIR INTRO';toggle.disabled=audioError||!audio||!!state?.finished||!!state&&!state.available;}
+ function stopSound(reset=false){if(!audio)return;audio.pause();if(reset)audio.currentTime=0;syncSound();}
+ function playSound(restart=false){if(!audio)return;if(restart)audio.currentTime=0;else if(state?.phase==='playing')audio.currentTime=Math.max(0,Math.min(44.9,(Date.now()-state.startedAt)/1000));audio.volume=volume;audio.play().catch(()=>{notice.textContent='Clique em OUVIR INTRO para ativar o som.';});}
+ range.oninput=()=>{volume=Number(range.value)/100;if(audio)audio.volume=volume;number.textContent=range.value+'%';try{localStorage.setItem(VOLUME_KEY,String(volume));}catch{}};
+ toggle.onclick=()=>audio&&!audio.paused?stopSound():playSound(!state||state.phase==='idle');
+ function updateTimer(){countdown.textContent=weeklyClock();if(!state)return;const t=$('#weekly-timer');if(t&&state.phase==='playing'){const seconds=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));t.textContent=seconds+'s';t.classList.toggle('low',seconds<=10);}}
+ function draw(){if(!canvas||!state)return;paintDesk(canvas,deskLayout(state.week),state.removed);}
+ function render(){
+  canvas=null;body.replaceChildren();syncSound();if(!state){body.append(el('p','','Carregando desafio…'));return;}
+  if(!state.available){body.append(el('h2','','Novo desafio em breve'),el('p','','Um novo desafio especial chega a cada semana.'));stopSound();return;}
+  if(state.phase==='idle'){
+   const wrap=el('div','weekly-intro');wrap.append(img(INTRO,'A live está começando — brasil_raphael','weekly-scene'),el('h2','','A LIVE ESTÁ NA INTRO HÁ 15 MINUTOS!'),el('p','','O brasilraphael perdeu o botão LIVE na bagunça da mesa. Clique nos objetos para afastá-los e encontre o botão em 45 segundos.'));
+   const start=btn('COMEÇAR BUSCA');start.onclick=async()=>{if(busy)return;busy=true;start.disabled=true;notice.textContent='';try{if(!audio&&!audioError)await audioPromise;playSound(true);state=await startWeekly(state.week);}catch{stopSound();notice.textContent='Não foi possível iniciar o desafio.';}finally{busy=false;render();}};wrap.append(start);body.append(wrap);return;
+  }
+  if(state.finished){
+   stopSound();const end=el('div','weekly-ending '+(state.won?'weekly-win':'weekly-loss'));
+   end.append(img(state.won?LIVE:INTRO,state.won?'A live do brasilraphael começou':'A live ainda está na introdução','weekly-scene'),el('h2','',state.won?'FALA, BRASILEIRINHOS!':'A LIVE CONTINUA NA INTRO…'),el('p','',state.won?'Você encontrou o botão LIVE e salvou a transmissão!':'O tempo acabou. O próximo desafio especial começa na segunda-feira.'));
+   if(state.won)end.append(coinReward());
+   const replay=testReplayButton('weekly',async()=>{state=await getWeekly();notice.textContent='';render();});if(replay)end.append(replay);
+   const back=el('a','btn','VOLTAR AO LOBBY');back.href='#weekly-feature';end.append(back);body.append(end);return;
+  }
+  const game=el('div','weekly-game'),aside=el('aside','weekly-aside'),meter=el('div','weekly-time');
+  meter.append(el('small','','TEMPO RESTANTE'),el('strong','',Math.ceil((state.deadline-Date.now())/1000)+'s'));meter.lastChild.id='weekly-timer';
+  aside.append(img(INTRO,'Intro da live ainda em exibição','weekly-monitor'),meter,el('p','','Encontre o botão LIVE. Clique em objetos para afastá-los.'));
+  const desk=el('div','weekly-desk-frame');canvas=el('canvas','weekly-desk');canvas.width=DESK_W;canvas.height=DESK_H;canvas.setAttribute('aria-label','Mesa bagunçada. Clique nos objetos para afastá-los e encontrar o botão LIVE.');desk.append(canvas);game.append(aside,desk);body.append(game);
+  canvas.addEventListener('click',async e=>{if(busy||state.phase!=='playing')return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*DESK_W/r.width,y=(e.clientY-r.top)*DESK_H/r.height;busy=true;
+   if(audio?.paused&&audio.currentTime<44.8)playSound();
+   try{state=await searchDesk(state.week,state.moves,x,y);notice.textContent='';if(state.finished)render();else draw();}catch{notice.textContent='Não foi possível registrar a ação.';}finally{busy=false;updateTimer();}
+  });draw();updateTimer();
+ }
+ async function refresh(){if(busy)return;busy=true;try{state=await getWeekly();render();}catch{notice.textContent='Não foi possível carregar o desafio.';}finally{busy=false;}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound();else{if(state?.phase==='playing'&&Date.now()>=state.deadline)void refresh();updateTimer();}});
+ addEventListener('pagehide',()=>stopSound());
+ addEventListener('storage',e=>{if(e.key!==SAVE_KEY)return;try{if(JSON.stringify(JSON.parse(e.oldValue??'{}').weekly)!==JSON.stringify(JSON.parse(e.newValue??'{}').weekly))void refresh();}catch{}});
+ setInterval(()=>{updateTimer();if(!busy&&state&&(state.week!==weeklyStatus().week||state.phase==='playing'&&Date.now()>=state.deadline))void refresh();},200);void refresh();
+}
+const PALETTE=['#ba5960','#5b91b6','#b99b52','#639875','#a583ba','#d78855'];
+function paintDesk(canvas,items,removed){
+ const C=canvas.getContext('2d');C.imageSmoothingEnabled=false;
+ const r=(x,y,w,h,col)=>{C.fillStyle=col;C.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+ const rand=seeded('desk-wood-v1');r(0,0,DESK_W,DESK_H,'#523c31');r(4,4,DESK_W-8,DESK_H-8,'#956f50');
+ for(let y=5;y<DESK_H-5;y+=36){r(5,y,DESK_W-10,32,y%72===5?'#9c7859':'#8c674b');r(5,y+32,DESK_W-10,2,'#674c38');}
+ for(let i=0;i<200;i++){const x=Math.floor(rand()*DESK_W),y=Math.floor(rand()*DESK_H);r(x,y,5+Math.floor(rand()*35),1,i%4===0?'#b18c65':'#684c3533');}
+ r(5,5,DESK_W-10,2,'#c29a73');r(5,DESK_H-8,DESK_W-10,3,'#49362d');
+ const hidden=new Set(removed);
+ for(const a of items){
+  if(hidden.has(a.id))continue;
+  C.save();C.translate(a.x,a.y);C.scale(a.w/32,a.h/32);const col=PALETTE[a.color%PALETTE.length],dark='#2c2b31',light='#f3dfbd',black='#171923';
+  const box=(x,y,w,h,c)=>{r(x+2,y+2,w,h,'#33292288');r(x,y,w,h,dark);r(x+2,y+2,w-4,h-4,c);r(x+3,y+3,w-6,2,'#ffffff3c');};
+  const dot=(x,y,c)=>{r(x,y,4,4,c);r(x+1,y+1,2,2,'#ffffff33');};
+  const t=a.type;
+  if(t==='live'){
+   box(1,4,30,24,'#33313b');r(4,7,24,18,'#8e293a');r(6,9,20,14,'#dc4c4d');r(7,10,18,2,'#ffb2a1');
+   const letters={L:['100','100','100','100','111'],I:['111','010','010','010','111'],V:['101','101','101','101','010'],E:['111','100','110','100','111']};
+   [...'LIVE'].forEach((ch,j)=>letters[ch].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r(8+j*4+x,14+y,1,1,'#fff4d8');})));
+  }else if(t==='book'||t==='notebook'){
+   box(1,1,30,30,col);r(3,3,4,26,'#d7c6a9');r(7,3,20,4,'#e5d6bb');r(9,10,16,2,'#f5eace');r(9,15,12,2,'#d7c6a9');r(8,27,19,2,'#e5dac4');if(t==='notebook')for(let y=5;y<29;y+=5)r(2,y,5,1,black);
+  }else if(t==='perfume'||t==='bottle'){
+   box(9,1,14,9,t==='perfume'?'#d7b36a':'#d6dbe0');box(5,8,22,23,t==='perfume'?col:'#5aadae');r(8,14,16,10,'#e7d8b7');r(11,17,10,2,col);r(8,9,2,19,'#ffffff55');
+  }else if(t==='controller'){
+   box(2,7,28,16,'#c8cbd0');box(1,14,10,15,'#343c4e');box(21,14,10,15,'#343c4e');r(7,12,8,3,black);r(9,9,3,9,black);dot(22,9,'#73bc9b');dot(26,13,'#c86576');dot(18,13,'#b1aa62');dot(22,17,'#719fc9');r(13,20,3,4,black);r(17,20,3,4,black);
+  }else if(t==='glass'||t==='mug'){
+   if(t==='mug'){box(21,8,10,15,'#e8ddd0');r(24,12,4,7,'#523d33');}
+   box(2,3,25,26,t==='mug'?col:'#b9dbe0');r(5,6,19,19,'#573a2b');r(7,8,15,3,'#d9b48c');r(6,26,17,2,'#edf0e3');
+  }else if(t==='phone'||t==='remote'){
+   box(4,1,24,30,'#38404d');r(7,4,18,24,t==='phone'?'#456777':'#59606b');
+   if(t==='phone'){r(8,7,16,13,'#7c9fb0');r(10,9,3,3,'#d9c477');r(14,9,8,3,'#a4c7bc');r(13,25,6,2,'#252935');}
+   else for(let y=8;y<26;y+=5)for(let x=8;x<24;x+=5)r(x,y,3,3,y===8?'#d76165':'#cbd5da');
+  }else if(t==='headphones'){
+   r(5,5,22,5,black);r(2,9,6,15,black);r(24,9,6,15,black);box(1,17,10,13,col);box(21,17,10,13,col);r(4,20,4,8,'#343640');r(24,20,4,8,'#343640');
+  }else if(t==='mouse'){
+   box(6,2,20,29,'#cdd1d0');r(15,4,2,14,'#43444d');r(13,7,6,6,col);r(9,20,14,8,'#a1aeb3');
+  }else if(t==='keys'){
+   box(3,4,16,14,'#e7bd77');r(7,8,7,6,'#684c35');r(16,12,13,5,'#c8b294');r(23,16,4,5,'#c8b294');r(28,14,3,7,'#c8b294');box(4,18,12,11,col);
+  }else if(t==='wallet'){
+   box(1,4,30,24,col);r(3,6,26,3,'#f2d9a333');r(4,24,23,2,'#48333a');r(23,12,7,10,'#36323b');dot(24,15,'#cea96f');
+  }else if(t==='camera'){
+   box(1,5,30,24,'#3b414d');r(6,2,12,5,'#252833');box(9,9,16,16,'#9b9fb0');r(12,12,10,10,'#303a53');r(14,14,5,5,'#6ca3b1');r(24,8,4,4,'#f5e7b5');
+  }else if(t==='pen'||t==='brush'){
+   box(2,11,26,9,col);r(28,13,3,5,'#e4d3bb');r(1,12,3,7,'#2d3340');if(t==='brush')r(19,5,11,10,'#c39d64');
+  }else if(t==='glasses'){
+   r(1,12,30,3,black);box(1,8,13,15,'#7d9ca3');box(18,8,13,15,'#7d9ca3');r(4,11,7,2,'#deebe7');r(21,11,7,2,'#deebe7');
+  }else if(t==='snack'){
+   box(2,2,28,28,col);r(4,7,24,17,'#edc879');r(7,11,19,3,'#ae6944');r(10,16,12,4,'#fff1c1');r(4,5,24,2,'#e2d3b1');r(4,25,24,2,'#e2d3b1');
+  }else if(t==='watch'||t==='clock'){
+   if(t==='watch'){box(10,0,12,32,col);}
+   box(6,6,20,20,'#d4c6a0');r(9,9,14,14,'#e5dec7');r(15,10,2,8,black);r(15,16,6,2,black);r(14,14,4,4,'#a65b58');
+  }else if(t==='coin'||t==='tape'||t==='compact'){
+   box(4,4,24,24,t==='coin'?'#d4a84e':col);r(9,9,14,14,t==='coin'?'#e7c56e':'#d8c6ae');r(12,12,8,8,t==='tape'?'#4c4650':'#b38b51');r(13,7,6,2,light);
+  }else if(t==='card'){
+   box(1,5,30,22,col);r(4,8,24,4,'#ebe1ce');r(6,16,10,3,'#d8bc79');r(18,20,9,2,'#e9d8bd');
+  }else if(t==='charger'||t==='usb'){
+   box(4,6,21,21,'#d9d9d1');r(25,11,6,4,'#aab0ad');r(25,19,6,4,'#aab0ad');r(9,11,11,10,'#444a4d');r(12,15,5,2,col);
+  }else if(t==='tissue'){
+   box(1,5,30,23,col);r(8,11,16,7,'#eee5d9');r(12,7,8,12,'#fbf2df');r(4,23,24,2,'#f4d2ab');
+  }else if(t==='speaker'){
+   box(4,2,24,28,'#393a44');for(let y=6;y<27;y+=4)for(let x=9;x<25;x+=4)r(x,y,2,2,'#9a9ba8');r(12,26,8,2,col);
+  }
+  C.restore();
+ }
+}
